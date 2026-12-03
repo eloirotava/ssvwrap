@@ -1,0 +1,13 @@
+Aceita tambem o firmware 16380 (o que o port e a reescrita usam), alem do
+12978 com que este codigo foi distribuido. So a checagem de versao muda.
+--- a/smac/init.c
++++ b/smac/init.c
+@@ -954,7 +954,7 @@
+ 		ret = SMAC_LOAD_FW(sh, WIFI_FIRMWARE_NAME, 0);
+ 	}
+ 	SMAC_REG_READ(sh, FW_VERSION_REG, &regval);
+-	if (regval == ssv_firmware_version) {
++	if (regval == ssv_firmware_version || regval == 16380) {
+ 		SMAC_REG_SET_BITS(sh, ADR_PHY_EN_1, (1 << RG_PHY_MD_EN_SFT),
+ 				  RG_PHY_MD_EN_MSK);
+ 		printk(KERN_INFO "Firmware version %d\n", regval);

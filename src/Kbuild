@@ -1,0 +1,15 @@
+obj-m := ssvwrap.o
+# blobs.o (firmware embutido) so com EMBUTIR=1
+ssvwrap-y := dispatch.o moderno.o firmware.o espia.o $(if $(SSVWRAP_EMBUTIR),blobs.o) w51.o w65.o
+
+# .incbin procura em fw/ (copiado de FWDIR pelo Makefile)
+AFLAGS_blobs.o := -Wa,-I$(src)
+
+# objetos dos drivers originais, ja com os simbolos renomeados (prefixa.sh)
+$(obj)/w51.o: $(src)/w51.o_shipped FORCE
+	$(call if_changed,shipped)
+$(obj)/w65.o: $(src)/w65.o_shipped FORCE
+	$(call if_changed,shipped)
+quiet_cmd_shipped = SHIPPED $@
+      cmd_shipped = cat $< > $@
+targets += w51.o w65.o

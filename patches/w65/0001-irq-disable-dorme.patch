@@ -1,0 +1,14 @@
+Mesmo defeito do 6051: schedule_timeout() sem mudar o estado nao dorme e o
+laco de irq_disable vira espera ativa no host SDIO (rmmod preso com trafego
+em hosts sem thread de IRQ). msleep dorme.
+--- a/hwif/sdio/sdio.c
++++ b/hwif/sdio/sdio.c
+@@ -1195,7 +1195,7 @@
+     sdio_claim_host(func);
+     while (atomic_read(&pwlan_data->irq_handling)) {
+         sdio_release_host(func);
+-        schedule_timeout(HZ / 10);
++        msleep(100);
+         sdio_claim_host(func);
+     }
+     ret = sdio_release_irq(func);

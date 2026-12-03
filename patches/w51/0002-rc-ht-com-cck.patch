@@ -1,0 +1,15 @@
+Liga a alternativa que o proprio fabricante deixou em #if 0: os conjuntos
+de taxa HT (SGI/LGI) passam a comecar por CCK 1/2/5,5/11. Sem isso, com HT
+o controle de taxa so tem MCS0..7 e nao consegue recuar abaixo de MCS0 com
+sinal fraco (eduroam do lab a -70 dBm: dados 25x mais lentos que sem HT).
+--- a/smac/ssv_rc.c
++++ b/smac/ssv_rc.c
+@@ -336,7 +336,7 @@
+ const u16 ssv6xxx_rc_rate_set[RC_TYPE_MAX][13] =
+     {[RC_TYPE_B_ONLY] = { 4, 0, 1, 2, 3 },
+      [RC_TYPE_LEGACY_GB] = { 12, 0, 1, 2, 7, 8, 3, 9, 10, 11, 12, 13, 14 },
+-#if 0
++#if 1
+     [RC_TYPE_SGI_20] = { 12, 0, 1, 2, 3, 23, 24, 25, 26, 27, 28, 29, 30 },
+     [RC_TYPE_LGI_20] = { 12, 0, 1, 2, 3, 15, 16, 17, 18, 19, 20, 21, 22 },
+ #else

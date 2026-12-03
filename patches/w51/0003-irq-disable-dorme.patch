@@ -1,0 +1,16 @@
+irq_disable espera o fim do tratamento de IRQ com schedule_timeout() sem
+mudar o estado da tarefa: nao dorme, vira espera ativa pegando e soltando o
+host SDIO. Em hosts sem thread de IRQ (dw_mmc, RK322x) o work que trata a
+IRQ precisa do host para terminar; com trafego pendente o rmmod fica preso
+ali segurando o rtnl ate o hung_task derrubar o kernel. msleep dorme.
+--- a/hwif/sdio/sdio.c
++++ b/hwif/sdio/sdio.c
+@@ -935,7 +935,7 @@
+ 		sdio_claim_host(func);
+ 		while (atomic_read(&pwlan_data->irq_handling)) {
+ 			sdio_release_host(func);
+-			schedule_timeout(HZ / 10);
++			msleep(100);
+ 			sdio_claim_host(func);
+ 		}
+ 		ret = sdio_release_irq(func);
