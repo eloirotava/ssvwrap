@@ -1,0 +1,20 @@
+Subject: compat: deixa compilar com CONFIG_MAC80211_DEBUGFS (kernels Armbian meson, S805)
+
+--- a/compat/compat.h	2026-12-04 19:57:27.178876277 -0300
++++ b/compat/compat.h	2026-12-04 19:57:27.288876277 -0300
+@@ -310,7 +310,15 @@
+ 			 struct ieee80211_tx_rate_control *txrc);
+ 	void (*add_sta_debugfs)(void *priv, void *priv_sta,
+ 				struct dentry *dir);
++	/* so com CONFIG_MAC80211_DEBUGFS; o mac80211 atual apaga o
++	 * diretorio da estacao sozinho, entao nao e repassado */
++	void (*remove_sta_debugfs)(void *priv, void *priv_sta);
+ };
++
++/* no_llseek saiu no 6.12; noop_llseek e o substituto (debugfs do rc) */
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0) && !defined(no_llseek)
++#define no_llseek noop_llseek
++#endif
+ int ssv_rate_control_register(const struct ssv_legacy_rc_ops *ops);
+ void ssv_rate_control_unregister(const struct ssv_legacy_rc_ops *ops);
+ 

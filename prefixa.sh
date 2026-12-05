@@ -4,6 +4,8 @@
 # (ld -r do Kbuild) para PREFIXO+nome, tira exports (nomes repetidos entre
 # os dois drivers) e passa __init/__exit para secoes normais: o init do
 # driver pode rodar depois do carregamento, quando .init.text ja foi liberado.
+# Nomes com o prefixo de cada driver: com ARM_UNWIND (kernels meson32) as
+# tabelas .ARM.exidx.* dos dois drivers colidiam e o insmod dava EEXIST.
 set -eu
 OBJCOPY=$1 NM=$2 IN=$3 P=$4 OUT=$5
 MAP=$OUT.syms
@@ -16,9 +18,11 @@ printf "filp_open ssvwrap_filp_open\nrequest_firmware ssvwrap_request_firmware\n
 $OBJCOPY --redefine-syms="$MAP" \
 	--remove-section=.export_symbol --remove-section='.rel*.export_symbol' --remove-section='___ksymtab*' --remove-section='__ksymtab*' \
 	--remove-section='__kstrtab*' --remove-section='__kcrctab*' \
-	--rename-section .init.text=.text.w_init \
-	--rename-section .exit.text=.text.w_exit --rename-section .exit.data=.data.w_exit \
-	--rename-section .init.data=.data.w_init \
-	--rename-section .init.rodata=.rodata.w_init \
+	--rename-section .init.text=.text.${P}init \
+	--rename-section .exit.text=.text.${P}exit --rename-section .exit.data=.data.${P}exit \
+	--rename-section .init.data=.data.${P}init \
+	--rename-section .init.rodata=.rodata.${P}init \
+	--rename-section .ARM.exidx.init.text=.ARM.exidx.text.${P}init \
+	--rename-section .ARM.exidx.exit.text=.ARM.exidx.text.${P}exit \
 	"$IN" "$OUT"
 echo "$P: $(wc -l < "$MAP") simbolos renomeados"
