@@ -1,0 +1,20 @@
+diff -ruN stage/smac/init.c work/smac/init.c
+--- stage/smac/init.c
++++ work/smac/init.c
+@@ -1531,7 +1531,7 @@
+ 	return 0;
+ }
+ EXPORT_SYMBOL(ssv6xxx_dev_probe);
+-int ssv6xxx_dev_remove(struct platform_device *pdev)
++void ssv6xxx_dev_remove(struct platform_device *pdev)
+ {
+ 	struct ieee80211_hw *hw = dev_get_drvdata(&pdev->dev);
+ 	struct ssv_softc *softc = hw->priv;
+@@ -1540,7 +1540,6 @@
+ 	printk("ieee80211_free_hw(): \n");
+ 	ieee80211_free_hw(hw);
+ 	pr_info("ssv6200: Driver unloaded\n");
+-	return 0;
+ }
+ EXPORT_SYMBOL(ssv6xxx_dev_remove);
+ static const struct platform_device_id ssv6xxx_id_table[] = {

@@ -1,0 +1,2 @@
+w51/ = eloirotava/ssv6051-wrapper @ 84d0c6725d68a286fcabbb8604cb53a0ed95d5cc (96fbc43 + English module description)
+w65/ = eloirotava/ssv6x5x-wrapper @ a7ec4a405b5e8766dfd0c878f69ad36ef0471a93 (22e9a99 + English module description)

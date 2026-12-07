@@ -4,16 +4,17 @@ One kernel module, **`ssvwrap.ko`**, that drives both iComm **SSV6051** and
 **SSV6256 / SSV6x5x** SDIO Wi-Fi chips with the **original iComm drivers,
 unmodified**, on a current mainline kernel (`arm64` 6.18 and `armhf` 7.x).
 
-It combines the two existing wrappers, each pinned to a published commit:
+It combines the two existing wrappers, carried in this repository so the
+build needs nothing else (origin in `w51-w65-ORIGIN.txt`):
 
-- <https://github.com/eloirotava/ssv6051-wrapper> (SSV6051, `REV51`)
-- <https://github.com/eloirotava/ssv6x5x-wrapper> (SSV6x5x, `REV65`)
+- `w51/`: <https://github.com/eloirotava/ssv6051-wrapper> (SSV6051)
+- `w65/`: <https://github.com/eloirotava/ssv6x5x-wrapper> (SSV6x5x)
 
 Both vendor drivers are linked into the same `.ko`; a small dispatcher
 reads the SDIO card's CIS (Cabrio = SSV6051, Turismo = SSV6x5x; a register
-read is only the fallback) and hands the card to the right driver. Nothing
-from the vendor is copied into this repository: the build fetches the two
-wrappers with `git archive` at the pinned commits.
+read is only the fallback) and hands the card to the right driver. The vendor
+code in `w51/vendor` and `w65/vendor` is kept as published by iComm; each
+wrapper's own `compat/` and `patches/` adapt it.
 
 ## How it works
 
@@ -40,8 +41,6 @@ WPA3-SAE (with PMF) and PEAP associate; eduroam works on the SSV6051.
 ## Build
 
 ```sh
-git clone https://github.com/eloirotava/ssv6051-wrapper ../ssv6051-wrapper
-git clone https://github.com/eloirotava/ssv6x5x-wrapper ../ssv6x5x-wrapper
 make KDIR=/path/to/kernel/build ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
 # -> out/<kdir>/mod/ssvwrap-s.ko
 make ... MINIMO=1          # smaller build: -Os, no CLI/USB, strip --strip-unneeded

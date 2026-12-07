@@ -9,14 +9,8 @@
 # O .ko final fica em $(OUT)/mod/ssvwrap-s.ko. Sem EMBUTIR (o padrao) ele so
 # tem codigo GPL e le firmware/.cfg de /lib/firmware, como os originais.
 #
-# As fontes dos dois wrappers (codigo da Icomm + compat) vem dos commits
-# fixados abaixo (git archive); nada do fabricante e copiado para ca.
-#   https://github.com/eloirotava/ssv6051-wrapper   (REV51)
-#   https://github.com/eloirotava/ssv6x5x-wrapper   (REV65)
-SRC51 ?= ../ssv6051-wrapper
-REV51 ?= 96fbc43
-SRC65 ?= ../ssv6x5x-wrapper
-REV65 ?= 22e9a99
+# The two wrappers (iComm code + compat) are in w51/ and w65/ (origin:
+# w51-w65-ORIGIN.txt); the build copies them, nothing is fetched.
 EMBUTIR ?= 0
 FWDIR ?=
 
@@ -63,7 +57,7 @@ all: $(OUT)/mod/ssvwrap-s.ko
 # 1. cada wrapper compila do jeito dele (patches, compat) ate o objeto combinado
 $(OUT)/w51/build/ssv6051_original.o:
 	rm -rf $(OUT)/w51; mkdir -p $(OUT)/w51
-	git -C $(SRC51) archive $(REV51) | tar -x -C $(OUT)/w51
+	cp -a w51/. $(OUT)/w51/
 	$(MAKE) -C $(OUT)/w51 $(OUT)/w51/build/.stamp
 	set -e; for p in $$(ls patches/w51/*.patch 2>/dev/null | sort); do \
 		echo "patch $$p"; patch -s -p1 -d $(OUT)/w51/build < $$p; done
@@ -72,7 +66,7 @@ $(OUT)/w51/build/ssv6051_original.o:
 
 $(OUT)/w65/build/ssv6x5x_original.o:
 	rm -rf $(OUT)/w65; mkdir -p $(OUT)/w65
-	git -C $(SRC65) archive $(REV65) | tar -x -C $(OUT)/w65
+	cp -a w65/. $(OUT)/w65/
 	$(MAKE) -C $(OUT)/w65 $(OUT)/w65/build/.stamp
 	set -e; for p in $$(ls patches/w65/*.patch 2>/dev/null | sort); do \
 		echo "patch $$p"; patch -s -p1 -d $(OUT)/w65/build < $$p; done

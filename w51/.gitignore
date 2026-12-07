@@ -1,0 +1,13 @@
+build/
+work/
+stage/
+kernel/
+6051/
+ssv6xxx/
+libreelec/
+*.o
+*.ko
+*.cmd
+6256/
+openipc-6x5x/
+paolo-6x5x/

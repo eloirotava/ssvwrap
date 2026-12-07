@@ -1,0 +1,32 @@
+diff -ruN stage/smac/dev.c work/smac/dev.c
+--- stage/smac/dev.c
++++ work/smac/dev.c
+@@ -3774,7 +3774,7 @@
+ 	if (vif->type == NL80211_IFTYPE_STATION) {
+ 		printk("NL80211_IFTYPE_STATION!!\n");
+ 		if (changed & BSS_CHANGED_ASSOC) {
+-			sc->isAssoc = info->assoc;
++			sc->isAssoc = vif->cfg.assoc;
+ 			if (!sc->isAssoc) {
+ 				sc->channel_center_freq = 0;
+ 				sc->ps_aid = 0;
+@@ -3787,8 +3787,8 @@
+ #endif
+ 				sc->channel_center_freq = curchan->center_freq;
+ 				printk(KERN_INFO "!!info->aid = %d\n",
+-				       info->aid);
+-				sc->ps_aid = info->aid;
++				       vif->cfg.aid);
++				sc->ps_aid = vif->cfg.aid;
+ 			}
+ 		}
+ 	}
+@@ -4916,7 +4916,7 @@
+ 						if (p) 
+ 						{
+ 							u32 beacon_channel = (int)p[2];
+-							u32 bss_chan_hw_value = sc->vif_info[0].vif->bss_conf.chandef.chan->hw_value;
++							u32 bss_chan_hw_value = sc->vif_info[0].vif->bss_conf.chanreq.oper.chan->hw_value;
+ 							if( beacon_channel != bss_chan_hw_value )
+ 							{
+ 								diff_channel_cnt++;

@@ -1,0 +1,18 @@
+--- stage/smac/ssv_rc.c
++++ work/smac/ssv_rc.c
+@@ -1506,12 +1506,12 @@
+ 	BUG_ON(hw_rate_idx >= RATE_TABLE_SIZE && hw_rate_idx < 0);
+ 	rc_rate = &ssv_rc->rc_table[hw_rate_idx];
+ 	if (rc_rate->rc_flags & RC_FLAG_HT) {
+-		rxs->flag |= RX_FLAG_HT;
++		rxs->encoding = RX_ENC_HT;
+ 		if (rc_rate->rc_flags & RC_FLAG_HT_SGI)
+-			rxs->flag |= RX_FLAG_SHORT_GI;
++			rxs->enc_flags |= RX_ENC_FLAG_SHORT_GI;
+ 	} else {
+ 		if (rc_rate->rc_flags & RC_FLAG_SHORT_PREAMBLE)
+-			rxs->flag |= RX_FLAG_SHORTPRE;
++			rxs->enc_flags |= RX_ENC_FLAG_SHORTPRE;
+ 	}
+ 	rxs->rate_idx = rc_rate->dot11_rate_idx;
+ }

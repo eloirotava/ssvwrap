@@ -1,0 +1,25 @@
+diff -ruN stage/smac/init.c work/smac/init.c
+--- stage/smac/init.c
++++ work/smac/init.c
+@@ -173,7 +173,7 @@
+ 	hw->wiphy->cipher_suites = ssv6xxx_cipher_suites;
+ 	hw->wiphy->n_cipher_suites = ARRAY_SIZE(ssv6xxx_cipher_suites);
+ #endif
+-	hw->flags = IEEE80211_HW_SIGNAL_DBM;
++	ieee80211_hw_set(hw, SIGNAL_DBM);
+ #ifdef CONFIG_SSV_SUPPORT_ANDROID
+ #endif
+ 	hw->rate_control_algorithm = "ssv6xxx_rate_control";
+@@ -181,10 +181,10 @@
+ 	ampdu_db_log("sh->cfg.hw_caps = 0x%x\n", sh->cfg.hw_caps);
+ 	if (sh->cfg.hw_caps & SSV6200_HW_CAP_HT) {
+ 		if (sh->cfg.hw_caps & SSV6200_HW_CAP_AMPDU_RX) {
+-			hw->flags |= IEEE80211_HW_AMPDU_AGGREGATION;
++			ieee80211_hw_set(hw, AMPDU_AGGREGATION);
+ 			ampdu_db_log(
+ 			    "set IEEE80211_HW_AMPDU_AGGREGATION(0x%x)\n",
+-			    ((hw->flags) & IEEE80211_HW_AMPDU_AGGREGATION));
++			    ieee80211_hw_check(hw, AMPDU_AGGREGATION));
+ 		}
+ 		ht_info->cap = IEEE80211_HT_CAP_SM_PS;
+ 		if (sh->cfg.hw_caps & SSV6200_HW_CAP_GF)

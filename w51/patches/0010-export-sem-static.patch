@@ -1,0 +1,12 @@
+diff -ruN stage/ssvdevice/ssvdevice.c work/ssvdevice/ssvdevice.c
+--- stage/ssvdevice/ssvdevice.c
++++ work/ssvdevice/ssvdevice.c
+@@ -35,7 +35,7 @@
+ MODULE_AUTHOR("iComm Semiconductor Co., Ltd");
+ MODULE_DESCRIPTION("Shared library for SSV wireless LAN cards.");
+ MODULE_LICENSE("Dual BSD/GPL");
+-static char *stacfgpath = NULL;
++char *stacfgpath = NULL;
+ EXPORT_SYMBOL(stacfgpath);
+ module_param(stacfgpath, charp, 0000);
+ MODULE_PARM_DESC(stacfgpath, "Get path of sta cfg");
