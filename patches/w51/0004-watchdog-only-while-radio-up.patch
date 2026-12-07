@@ -1,0 +1,37 @@
+The watchdog was armed when the module loaded, before the radio was up.
+With wlan0 down it restarted the chip every 10 s; the tick right after
+association restarted it with the station already known, the AP's WSID
+was not reprogrammed and the CCMP PN went back to zero: associated, no data
+(seen on S905W). Arm it in start, disarm it in stop.
+--- a/smac/init.c
++++ b/smac/init.c
+@@ -555,8 +555,6 @@
+ 	sc->rx_task = kthread_run(ssv6xxx_rx_task, sc, "ssv6xxx_rx_task");
+ 	ssv6xxx_preload_sw_cipher();
+ 	timer_setup(&sc->watchdog_timeout, ssv6200_watchdog_timeout, 0);
+-	sc->watchdog_timeout.expires = jiffies + 10 * HZ;
+-	add_timer(&sc->watchdog_timeout);
+ 	return ret;
+ }
+ static int ssv6xxx_deinit_softc(struct ssv_softc *sc)
+--- a/smac/dev.c
++++ b/smac/dev.c
+@@ -3304,8 +3304,10 @@
+ 	ssv6xxx_set_channel(sc, chan->hw_value);
+ 	ieee80211_wake_queues(hw);
+ 	ssv6200_ampdu_init(hw);
++	sc->watchdog_flag = 0;
+ 	HCI_START(sh);
+ 	ssv6xxx_rf_enable(sh);
++	mod_timer(&sc->watchdog_timeout, jiffies + 10 * HZ);
+ 	mutex_unlock(&sc->mutex);
+ #if (defined(CONFIG_SSV_SUPPORT_ANDROID) || defined(CONFIG_SSV_BUILD_AS_ONE_KO))
+ #ifdef CONFIG_SSV_SMARTLINK
+@@ -3326,6 +3328,7 @@
+ #endif
+ 	printk(KERN_INFO "%s(): sc->ps_status=%d\n", __FUNCTION__,
+ 	       sc->ps_status);
++	timer_delete_sync(&sc->watchdog_timeout);
+ 	mutex_lock(&sc->mutex);
+ #ifdef CONFIG_SSV_RSSI
+ 	list_for_each_entry_safe(rssi_tmp0, rssi_tmp1, &rssi_res.rssi_list,
