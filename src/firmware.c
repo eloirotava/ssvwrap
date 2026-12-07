@@ -61,7 +61,7 @@ static DEFINE_MUTEX(blobs_lock);
 
 static bool embutido = true;
 module_param(embutido, bool, 0444);
-MODULE_PARM_DESC(embutido, "Usa firmware/cfg embutidos quando o arquivo nao existe. Padrao: sim");
+MODULE_PARM_DESC(embutido, "Use the embedded firmware/cfg when the file does not exist. Default: yes");
 
 static struct blob *acha(const char *caminho)
 {
@@ -98,7 +98,7 @@ static const u8 *dados(struct blob *e)
 	}
 	r = zstd_decompress_dctx(dctx, out, e->tam, e->ini, e->fim - e->ini);
 	if (zstd_is_error(r) || r != e->tam) {
-		pr_err("ssvwrap: falha ao descomprimir %s\n", e->nome);
+		pr_err("ssvwrap: failed to decompress %s\n", e->nome);
 		vfree(out);
 		goto sai;
 	}
@@ -147,7 +147,7 @@ struct file *ssvwrap_filp_open(const char *nome, int flags, umode_t modo)
 		return ERR_PTR(w < 0 ? w : -EIO);
 	}
 	f->f_pos = 0;
-	pr_info("ssvwrap: %s ausente, usando %s embutido (%zu bytes)\n",
+	pr_info("ssvwrap: %s missing, using the embedded %s (%zu bytes)\n",
 		nome, e->nome, e->tam);
 	return f;
 }
@@ -185,7 +185,7 @@ int ssvwrap_request_firmware(const struct firmware **fw, const char *nome,
 	n->fw.data = n->dados;
 	n->fw.size = e->tam;
 	*fw = &n->fw;
-	pr_info("ssvwrap: firmware %s ausente, usando o embutido (%zu bytes)\n",
+	pr_info("ssvwrap: firmware %s missing, using the embedded one (%zu bytes)\n",
 		nome, e->tam);
 	return 0;
 }
@@ -228,7 +228,7 @@ void ssvwrap_padrao_cfg(bool e6051)
 			*v = p51;
 		else if (!e6051 && *v && !strcmp(*v, "/lib/firmware/ssv6x5x-wifi.cfg"))
 			*v = p65;
-		pr_info("ssvwrap: %s=%s\n", nome, *v ? *v : "(nenhum)");
+		pr_info("ssvwrap: %s=%s\n", nome, *v ? *v : "(none)");
 		return;
 	}
 }

@@ -18,21 +18,21 @@
 
 static bool pmf = true;
 module_param(pmf, bool, 0444);
-MODULE_PARM_DESC(pmf, "Anuncia PMF/802.11w (WPA3, OWE). Padrao: sim");
+MODULE_PARM_DESC(pmf, "Advertise PMF/802.11w (WPA3, OWE). Default: yes");
 
 static bool eapol_vo = true;
 module_param(eapol_vo, bool, 0444);
-MODULE_PARM_DESC(eapol_vo, "EAPOL na fila VO, sem A-MPDU (PEAP/eduroam). Padrao: sim");
+MODULE_PARM_DESC(eapol_vo, "EAPOL on the VO queue, without A-MPDU (PEAP/eduroam). Default: yes");
 
 bool ssvwrap_e6051;	/* dispatch.c: o driver ativo e o 6051 */
 
 static bool eapol_1m = true;
 module_param(eapol_1m, bool, 0444);
-MODULE_PARM_DESC(eapol_1m, "6051: EAPOL sem protecao a 1 Mbit/s, sem estacao (eduroam com sinal fraco). Padrao: sim");
+MODULE_PARM_DESC(eapol_1m, "6051: unprotected EAPOL at 1 Mbit/s, without station (eduroam on a weak signal). Default: yes");
 
 static bool espia_moderno;
 module_param(espia_moderno, bool, 0644);
-MODULE_PARM_DESC(espia_moderno, "Registra os quadros de dados vistos no tx (diagnostico)");
+MODULE_PARM_DESC(espia_moderno, "Log the data frames seen on TX (diagnostics)");
 
 /* um driver original por vez (o despachante so inicia um) */
 static struct ieee80211_ops ops_copia;
@@ -107,7 +107,7 @@ int ssvwrap_register_hw(struct ieee80211_hw *hw)
 {
 	if (pmf) {
 		ieee80211_hw_set(hw, MFP_CAPABLE);
-		pr_info("ssvwrap: PMF (802.11w) anunciado\n");
+		pr_info("ssvwrap: PMF (802.11w) advertised\n");
 	}
 	return ieee80211_register_hw(hw);
 }

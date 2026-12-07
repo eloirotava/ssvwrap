@@ -12,7 +12,7 @@
 
 static bool espia_tx;
 module_param(espia_tx, bool, 0644);
-MODULE_PARM_DESC(espia_tx, "Registra o descritor de TX dos quadros EAPOL (diagnostico)");
+MODULE_PARM_DESC(espia_tx, "Log the TX descriptor of EAPOL frames (diagnostics)");
 
 int ssvwrap_sdio_memcpy_toio(struct sdio_func *f, unsigned int addr,
 			     void *src, int count)

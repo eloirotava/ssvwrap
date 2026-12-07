@@ -41,11 +41,11 @@ void ssv6xxx_usb_exit(void) { }
 #endif
 
 enum { CHIP_NONE, CHIP_6051, CHIP_6X5X };
-static const char *const chip_nome[] = { "nenhum", "ssv6051", "ssv6x5x" };
+static const char *const chip_nome[] = { "none", "ssv6051", "ssv6x5x" };
 
 static int force;	/* 0 auto, 1 forca 6051, 2 forca 6x5x */
 module_param(force, int, 0444);
-MODULE_PARM_DESC(force, "0 = detecta pelo ID do chip, 1 = SSV6051, 2 = SSV6x5x");
+MODULE_PARM_DESC(force, "0 = detect from the chip ID, 1 = SSV6051, 2 = SSV6x5x");
 
 static DEFINE_MUTEX(lock);
 static int escolhido = CHIP_NONE;	/* driver ja iniciado */
@@ -124,7 +124,7 @@ out:
 #include "regs.h"
 static bool dump_regs;
 module_param(dump_regs, bool, 0444);
-MODULE_PARM_DESC(dump_regs, "Despeja PHY/RF/PMU antes de iniciar o driver (diagnostico)");
+MODULE_PARM_DESC(dump_regs, "Dump PHY/RF/PMU registers before starting the driver (diagnostics)");
 
 static void despeja_regs(struct sdio_func *f)
 {
@@ -140,7 +140,7 @@ static void despeja_regs(struct sdio_func *f)
 		port |= (u32)sdio_readb(f, REG_IO_PORT_0 + i, &ret) << (8 * i);
 	for (i = 0; !ret && i < ARRAY_SIZE(regs_comparar); i++) {
 		if (le_reg(f, port, regs_comparar[i], &v)) {
-			pr_info("ssvwrap-reg 0x%08x erro\n", regs_comparar[i]);
+			pr_info("ssvwrap-reg 0x%08x error\n", regs_comparar[i]);
 			continue;
 		}
 		pr_info("ssvwrap-reg 0x%08x 0x%08x\n", regs_comparar[i], v);
@@ -148,7 +148,7 @@ static void despeja_regs(struct sdio_func *f)
 	}
 	sdio_disable_func(f);
 	sdio_release_host(f);
-	pr_info("ssvwrap: %d de %zu registradores lidos (ret %d)\n",
+	pr_info("ssvwrap: %d of %zu registers read (ret %d)\n",
 		ok, ARRAY_SIZE(regs_comparar), ret);
 }
 
@@ -163,7 +163,7 @@ static int inicia(int chip)
 	ret = chip == CHIP_6051 ? w51_init_module() : w65_init_module();
 	/* firmware/cfg ja foram lidos; se precisar de novo, descomprime outra vez */
 	ssvwrap_fw_libera();
-	pr_info("ssvwrap: driver original %s iniciado (%d)\n", chip_nome[chip], ret);
+	pr_info("ssvwrap: original %s driver started (%d)\n", chip_nome[chip], ret);
 	if (!ret)
 		escolhido = chip;
 	return ret;
@@ -205,7 +205,7 @@ static int ssvwrap_probe(struct sdio_func *f, const struct sdio_device_id *id)
 		int r = le_chip_id(f, chip);
 
 		if (r) {
-			dev_err(&f->dev, "ssvwrap: CIS desconhecido e ID do chip ilegivel (%d); use force=1 ou 2\n", r);
+			dev_err(&f->dev, "ssvwrap: unknown CIS and unreadable chip ID (%d); use force=1 or 2\n", r);
 			return -ENODEV;
 		}
 		c = (strstr(chip, "SSV6200A0") || strstr(chip, "RSV6200A0")) ?
@@ -268,4 +268,4 @@ static void __exit ssvwrap_exit(void)
 module_init(ssvwrap_init);
 module_exit(ssvwrap_exit);
 MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("Drivers originais Icomm SSV6051 e SSV6x5x num so modulo");
+MODULE_DESCRIPTION("Original iComm SSV6051 and SSV6x5x drivers in one module");
