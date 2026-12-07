@@ -9,10 +9,10 @@
  * descomprimidos uma vez, no primeiro uso, com o zstd do proprio kernel.
  *
  * Para filp_open devolvemos um arquivo real do tmpfs interno do kernel
- * (shmem), com o conteudo embutido: o codigo do fabricante usa
+ * (shmem), com o conteudo embedded: o codigo do fabricante usa
  * kernel_read, f_pos, f_path.dentry e filp_close sem saber da troca.
  *
- * O .cfg tem ajustes de placa (cristal, potencia, MAC): o embutido e o das
+ * O .cfg tem ajustes de placa (cristal, potencia, MAC): o embedded e o das
  * caixas validadas. Para outra placa, ponha o .cfg certo em
  * /lib/firmware/ssvwrap/ (ou passe stacfgpath=/tu_stacfgpath=).
  */
@@ -37,7 +37,7 @@ struct blob {
 
 #ifndef SSVWRAP_EMBUTIR
 /*
- * Build sem firmware embutido (EMBUTIR=0, o padrao publico): o .ko so tem
+ * Build sem firmware embedded (EMBUTIR=0, o padrao publico): o .ko so tem
  * codigo GPL. Os redirecionamentos seguem, mas so repassam ao arquivo do
  * disco; firmware e .cfg ficam em /lib/firmware, como nos drivers originais.
  */
@@ -59,16 +59,16 @@ static struct blob blobs[] = {
 };
 static DEFINE_MUTEX(blobs_lock);
 
-static bool embutido = true;
-module_param(embutido, bool, 0444);
-MODULE_PARM_DESC(embutido, "Use the embedded firmware/cfg when the file does not exist. Default: yes");
+static bool embedded = true;
+module_param(embedded, bool, 0444);
+MODULE_PARM_DESC(embedded, "Use the embedded firmware/cfg when the file does not exist. Default: yes");
 
 static struct blob *acha(const char *caminho)
 {
 	const char *b = caminho ? strrchr(caminho, '/') : NULL;
 	int i;
 
-	if (!embutido || !caminho)
+	if (!embedded || !caminho)
 		return NULL;
 	b = b ? b + 1 : caminho;
 	for (i = 0; i < ARRAY_SIZE(blobs); i++)

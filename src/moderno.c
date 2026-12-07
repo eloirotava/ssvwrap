@@ -30,9 +30,9 @@ static bool eapol_1m = true;
 module_param(eapol_1m, bool, 0444);
 MODULE_PARM_DESC(eapol_1m, "6051: unprotected EAPOL at 1 Mbit/s, without station (eduroam on a weak signal). Default: yes");
 
-static bool espia_moderno;
-module_param(espia_moderno, bool, 0644);
-MODULE_PARM_DESC(espia_moderno, "Log the data frames seen on TX (diagnostics)");
+static bool trace_tx_hook;
+module_param(trace_tx_hook, bool, 0644);
+MODULE_PARM_DESC(trace_tx_hook, "Log the data frames seen on TX (diagnostics)");
 
 /* um driver original por vez (o despachante so inicia um) */
 static struct ieee80211_ops ops_copia;
@@ -44,7 +44,7 @@ static void ssvwrap_tx(struct ieee80211_hw *hw,
 		       struct ieee80211_tx_control *control,
 		       struct sk_buff *skb)
 {
-	if (espia_moderno) {
+	if (trace_tx_hook) {
 		struct ieee80211_tx_info *i2 = IEEE80211_SKB_CB(skb);
 		struct ieee80211_hdr *h = (void *)skb->data;
 
